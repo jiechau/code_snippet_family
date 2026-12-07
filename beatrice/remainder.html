@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>餘數點心鋪</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #3d2724; background: #fff5e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(ellipse at top right, #fbdcba, transparent 55%); min-height: 100vh; }
+  main { width: min(900px, 100%); margin: auto; padding: clamp(16px, 4vw, 38px); }
+  header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 22px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(2rem, 7vw, 3.2rem); letter-spacing: .04em; }
+  h2 { font-size: 1.1rem; }
+  .stage { color: #67443c; font-weight: 750; }
+  .card { background: #fffdf9; border: 1px solid #e8cbb7; border-radius: 22px; padding: clamp(16px, 4vw, 28px); box-shadow: 0 8px 25px #793b1912; }
+  .prompt { font-size: 1.2rem; font-weight: 700; line-height: 1.6; }
+  .workbench { margin: 18px 0; padding: 15px; border-radius: 16px; background: #faebdd; }
+  .tray { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 14px; min-height: 23px; }
+  .cookie { width: 16px; height: 16px; border: 1px solid #985021; border-radius: 50%; background: radial-gradient(circle at 31% 33%, #784123 0 1px, transparent 1.4px), radial-gradient(circle at 63% 59%, #784123 0 1.2px, transparent 1.6px), radial-gradient(circle at 30% 72%, #784123 0 .9px, transparent 1.3px), #eeb575; }
+  .groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: #fff7ec; border: 1px solid #dca985; padding: 6px 8px; border-radius: 8px; }
+  .group small { width: 100%; color: #654339; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; font-weight: 700; border-radius: 12px; min-height: 44px; padding: 9px 13px; border: 1px solid #ad6c52; background: #fffaf3; color: #713820; cursor: pointer; }
+  button.primary { color: white; background: #873e2c; border-color: #873e2c; }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid #17635a; outline-offset: 3px; }
+  .equation { display: flex; align-items: start; gap: clamp(4px, 2vw, 12px); margin: 18px 0; font-size: clamp(1.15rem, 5vw, 1.7rem); font-weight: 800; }
+  .term { display: grid; justify-items: center; grid-template-rows: 44px auto; align-items: center; gap: 3px; }
+  .term small { font-size: .73rem; color: #67443c; white-space: nowrap; }
+  .operator { line-height: 44px; }
+  input { width: 2.1em; height: 44px; border-radius: 8px; border: 2px solid #b57860; background: white; color: #3d2724; font: inherit; text-align: center; padding: 0 2px; }
+  .feedback { margin-top: 12px; line-height: 1.6; }
+  .feedback:empty { display: none; }
+  #hint-text { margin-top: 10px; line-height: 1.6; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>餘數點心鋪</h1><p id="stage" class="stage"></p></header>
+  <section id="game" class="card" aria-label="練習題">
+    <p id="prompt" class="prompt" tabindex="-1"></p>
+    <button id="show-tools" type="button" hidden>用餅乾算算看</button>
+    <div id="workbench" class="workbench">
+      <h2 id="tray-title" aria-live="polite"></h2>
+      <div id="tray" class="tray" aria-hidden="true"></div>
+      <h2 id="groups-title" aria-live="polite"></h2>
+      <div id="groups" class="groups" aria-hidden="true"></div>
+      <div class="actions">
+        <button id="distribute" type="button"></button>
+        <button id="undo" type="button">收回一步</button>
+      </div>
+      <p id="hint-text"></p>
+    </div>
+    <form id="answer" novalidate>
+      <div class="equation" aria-label="除法算式">
+        <span class="term"><span id="total"></span><small>被除數</small></span>
+        <span class="operator">÷</span>
+        <span class="term"><span id="divisor"></span><small>除數</small></span>
+        <span class="operator">=</span>
+        <label class="term"><input id="quotient" type="text" inputmode="numeric" maxlength="3" autocomplete="off"><small>商</small></label>
+        <span class="operator">⋯</span>
+        <label class="term"><input id="remainder" type="text" inputmode="numeric" maxlength="3" autocomplete="off"><small>餘數</small></label>
+      </div>
+      <div class="actions">
+        <button id="check" class="primary" type="submit">檢查答案</button>
+        <button id="next" class="primary" type="button" hidden>下一題 →</button>
+      </div>
+      <p id="feedback" class="feedback" role="status"></p>
+    </form>
+  </section>
+  <section id="finish" class="card" hidden>
+    <h2 id="finish-title" tabindex="-1">點心訂單全部完成！</h2>
+    <p class="feedback">商告訴我們有幾盒，或每人分到幾塊。餘數是剩下的數量。</p>
+    <p class="feedback">餘數一定比除數小。剛好分完時，餘數就是 0。</p>
+    <button id="restart" class="primary feedback" type="button">再玩一次</button>
+  </section>
+</main>
+<script>
+  const rounds = [
+    { total: 23, divisor: 4, mode: 'pack' },
+    { total: 24, divisor: 4, mode: 'pack' },
+    { total: 25, divisor: 4, mode: 'pack' },
+    { total: 17, divisor: 5, mode: 'share' },
+    { total: 21, divisor: 7, mode: 'share' }
+  ];
+  const el = (id) => document.getElementById(id);
+  let questions;
+  let index;
+  let steps;
+  let solved;
+
+  function challenge(mode) {
+    const divisor = 4 + Math.floor(Math.random() * 5);
+    const quotient = 5 + Math.floor(Math.random() * 4);
+    const remainder = 1 + Math.floor(Math.random() * (divisor - 1));
+    return { total: divisor * quotient + remainder, divisor, mode, challenge: true };
+  }
+
+  function start() {
+    questions = [...rounds, challenge('pack'), challenge('share')];
+    index = 0;
+    el('finish').hidden = true;
+    el('game').hidden = false;
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const { total, divisor, mode, challenge } = questions[index];
+    const pack = mode === 'pack';
+    const stage = challenge ? '算式挑戰' : pack ? '裝盒練習' : '平分練習';
+    steps = 0;
+    solved = false;
+    el('stage').textContent = stage + ' · 第 ' + (index + 1) + ' / ' + questions.length + ' 題';
+    el('prompt').textContent = pack
+      ? '有 ' + total + ' 塊餅乾，每 ' + divisor + ' 塊裝一盒。最多裝滿幾盒？剩幾塊？'
+      : '把 ' + total + ' 塊餅乾平分給 ' + divisor + ' 人。每人最多分到幾塊？剩幾塊？';
+    el('total').textContent = total;
+    el('divisor').textContent = divisor;
+    el('quotient').value = '';
+    el('remainder').value = '';
+    el('quotient').readOnly = false;
+    el('remainder').readOnly = false;
+    el('feedback').textContent = '';
+    el('check').hidden = false;
+    el('next').hidden = true;
+    el('next').textContent = index === questions.length - 1 ? '完成！' : '下一題 →';
+    el('show-tools').hidden = !challenge;
+    el('workbench').hidden = Boolean(challenge);
+    el('distribute').textContent = pack ? '裝一盒（' + divisor + ' 塊）' : '每人發一塊';
+    draw();
+    el('prompt').focus();
+  }
+
+  function cookies(count) {
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const cookie = document.createElement('span');
+      cookie.className = 'cookie';
+      fragment.append(cookie);
+    }
+    return fragment;
+  }
+
+  function draw() {
+    const { total, divisor, mode } = questions[index];
+    const pack = mode === 'pack';
+    const left = total - steps * divisor;
+    el('tray-title').textContent = '托盤還有 ' + left + ' 塊';
+    el('tray').replaceChildren(cookies(left));
+    el('groups-title').textContent = pack ? '已裝滿 ' + steps + ' 盒' : '每人已拿到 ' + steps + ' 塊';
+    el('groups').replaceChildren();
+    const groupCount = pack ? steps : divisor;
+    for (let i = 0; i < groupCount; i++) {
+      const group = document.createElement('div');
+      group.className = 'group';
+      const label = document.createElement('small');
+      label.textContent = (pack ? '第 ' + (i + 1) + ' 盒' : '第 ' + (i + 1) + ' 人');
+      group.append(label, cookies(pack ? divisor : steps));
+      el('groups').append(group);
+    }
+    el('distribute').disabled = solved || left < divisor;
+    el('undo').disabled = solved || steps === 0;
+    if (left === 0) {
+      el('hint-text').textContent = '剛好分完，托盤上剩 0 塊。';
+    } else if (left < divisor) {
+      el('hint-text').textContent = left + ' < ' + divisor + '，' + (pack ? '剩下的餅乾裝不滿一盒。' : '剩下的餅乾不夠每人再發一塊。');
+    } else {
+      el('hint-text').textContent = pack ? '只要夠裝滿一盒，就可以繼續裝。' : '只要夠每人再發一塊，就可以繼續平分。';
+    }
+  }
+
+  function readNumber(id) {
+    const value = el(id).value.normalize('NFKC').trim();
+    return /^\d+$/.test(value) ? Number(value) : NaN;
+  }
+
+  el('answer').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (solved) return;
+    const { total, divisor, mode } = questions[index];
+    const quotient = readNumber('quotient');
+    const remainder = readNumber('remainder');
+    const feedback = el('feedback');
+    if (Number.isNaN(quotient) || Number.isNaN(remainder)) {
+      feedback.textContent = '請在商和餘數的格子各填一個整數。沒有剩下時，餘數要填 0。';
+    } else if (remainder >= divisor) {
+      feedback.textContent = '餘數要比除數 ' + divisor + ' 小。想一想，剩下的餅乾還能不能' + (mode === 'pack' ? '再裝一整盒？' : '讓每人再拿一塊？');
+    } else if (divisor * quotient + remainder !== total) {
+      feedback.textContent = '再試一次！用「除數 × 商 ＋ 餘數」算回去，應該等於原本的 ' + total + ' 塊。';
+    } else {
+      solved = true;
+      el('quotient').readOnly = true;
+      el('remainder').readOnly = true;
+      el('next').hidden = false;
+      el('check').hidden = true;
+      steps = quotient;
+      draw();
+      const meaning = mode === 'pack' ? '裝滿 ' + quotient + ' 盒' : '每人分到 ' + quotient + ' 塊';
+      feedback.textContent = '答對了！' + meaning + '，剩 ' + remainder + ' 塊。' + divisor + ' × ' + quotient + ' ＋ ' + remainder + ' ＝ ' + total + '。';
+      el('next').focus();
+    }
+  });
+
+  el('show-tools').addEventListener('click', () => {
+    el('workbench').hidden = false;
+    el('show-tools').hidden = true;
+    (solved ? el('next') : el('distribute')).focus();
+  });
+
+  el('distribute').addEventListener('click', () => {
+    steps++;
+    draw();
+    if (el('distribute').disabled) el('quotient').focus();
+  });
+
+  el('undo').addEventListener('click', () => {
+    steps--;
+    draw();
+    if (el('undo').disabled) el('distribute').focus();
+  });
+
+  el('next').addEventListener('click', () => {
+    index++;
+    if (index < questions.length) {
+      showQuestion();
+    } else {
+      el('game').hidden = true;
+      el('finish').hidden = false;
+      el('stage').textContent = '完成 ' + questions.length + ' 題';
+      el('finish-title').focus();
+    }
+  });
+
+  el('restart').addEventListener('click', start);
+  start();
+</script>
+</body>
+</html>
