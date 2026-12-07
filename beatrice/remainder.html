@@ -4,354 +4,199 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>餘數點心鋪</title>
+<title>圈圈找餘數 · Beatrice</title>
 <style>
-  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #3d2724; background: #fff5e9; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: radial-gradient(ellipse at top right, #fbdcba, transparent 55%); min-height: 100vh; }
-  main { width: min(900px, 100%); margin: auto; padding: clamp(16px, 4vw, 38px); }
-  header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 22px; }
-  h1, h2, p { margin: 0; }
-  h1 { font-size: clamp(2rem, 7vw, 3.2rem); letter-spacing: .04em; }
-  h2 { font-size: 1.1rem; }
-  .stage { color: #67443c; font-weight: 750; }
-  .card { background: #fffdf9; border: 1px solid #e8cbb7; border-radius: 22px; padding: clamp(16px, 4vw, 28px); box-shadow: 0 8px 25px #793b1912; }
-  .prompt { font-size: 1.2rem; font-weight: 700; line-height: 1.6; }
-  .workbench { margin: 18px 0; padding: 15px; border-radius: 16px; background: #faebdd; }
-  .tray { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 14px; min-height: 23px; }
-  .cookie { width: 16px; height: 16px; border: 1px solid #985021; border-radius: 50%; background: radial-gradient(circle at 31% 33%, #784123 0 1px, transparent 1.4px), radial-gradient(circle at 63% 59%, #784123 0 1.2px, transparent 1.6px), radial-gradient(circle at 30% 72%, #784123 0 .9px, transparent 1.3px), #eeb575; }
-  .groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: #fff7ec; border: 1px solid #dca985; padding: 6px 8px; border-radius: 8px; }
-  .group small { width: 100%; color: #654339; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  button { font: inherit; font-weight: 700; border-radius: 12px; min-height: 44px; padding: 9px 13px; border: 1px solid #ad6c52; background: #fffaf3; color: #713820; cursor: pointer; }
-  button.primary { color: white; background: #873e2c; border-color: #873e2c; }
-  button:disabled { opacity: .55; cursor: default; }
-  :focus-visible { outline: 3px solid #17635a; outline-offset: 3px; }
-  .equation { display: flex; align-items: start; gap: clamp(4px, 2vw, 12px); margin: 18px 0; font-size: clamp(1.15rem, 5vw, 1.7rem); font-weight: 800; }
-  .term { display: grid; justify-items: center; grid-template-rows: 44px auto; align-items: center; gap: 3px; }
-  .term small { font-size: .73rem; color: #67443c; white-space: nowrap; }
-  .operator { line-height: 44px; }
-  input { width: 2.1em; height: 44px; border-radius: 8px; border: 2px solid #b57860; background: white; color: #3d2724; font: inherit; text-align: center; padding: 0 2px; }
-  .feedback { margin-top: 12px; line-height: 1.6; }
-  .feedback:empty { display: none; }
-  #hint-text { margin-top: 10px; line-height: 1.6; }
-  [hidden] { display: none !important; }
-
-  .sticker { color: #92426b; line-height: 1; }
-  .modes { margin: 0 0 16px; }
-  .modes [aria-pressed="true"] { background: #873e2c; color: white; }
-  .track { display: grid; gap: 8px; margin: 12px 0; }
-  .rail { position: relative; min-height: 30px; margin-inline: 14px; }
-  .rail span { position: absolute; translate: -50%; padding: 4px 6px; border-radius: 6px; background: #fffaf3; }
-  .rail .landed { background: #245f50; color: white; font-weight: 700; }
-  .distance { width: calc(100% - 28px); margin-inline: 14px; height: 18px; accent-color: #245f50; }
+:root{font-family:system-ui,-apple-system,sans-serif;color:#283f48;background:#f4f8f5;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#dff0e6,transparent 55%);min-height:100vh}main{max-width:960px;margin:auto;padding:24px 20px 40px}a{color:#386356}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 20px}h1{font-size:clamp(2rem,7vw,3rem);margin:4px 0}h2{margin:0;font-size:1.25rem}.eyebrow{color:#527b67;font-size:.85rem;font-weight:800;letter-spacing:.12em}.stage{background:#fff;border:1px solid #d1e2d7;border-radius:30px;padding:10px 16px;font-weight:700}.card{background:#fffef9;border:1px solid #d7e3d8;border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 12px 30px #315c4410}.prompt{font-size:clamp(1.2rem,4vw,1.55rem);font-weight:750;line-height:1.6;margin:0 0 8px}.instruction{line-height:1.7;color:#52666c;margin:0 0 14px}.board-wrap{background:#f5f7f1;border:2px solid #dae5d6;border-radius:20px;overflow:hidden}svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}svg .piece{cursor:pointer}svg .piece .halo{fill:#fffdf4;stroke:#cdd8c8;stroke-width:2}svg .piece.selected .halo{fill:#d9ebfa;stroke:#2871a4;stroke-width:4}svg .piece.leftover .halo{fill:#fff0ad;stroke:#a77818;stroke-width:3;stroke-dasharray:5 4}svg .piece:focus{outline:none}svg .piece:focus-visible .halo{stroke:#245f9e;stroke-width:4}svg .star{fill:#e9b94e;stroke:#a97521;stroke-width:1.5;pointer-events:none}svg .group-label{font-size:16px;fill:#283f48;font-weight:800;paint-order:stroke;stroke:#fffef9;stroke-width:4;pointer-events:none}svg .outline{stroke-width:3;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}svg #drawing{fill:#4784af18;stroke:#3574a3;stroke-width:3;stroke-dasharray:7 5;pointer-events:none}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button,input{font:inherit}button{cursor:pointer;min-height:46px;padding:10px 16px;border:1px solid #a8bfb0;border-radius:12px;background:#fffef9;color:#315b49;font-weight:750}button.primary{background:#326750;border-color:#326750;color:white}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #2871a4;outline-offset:3px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.stat{padding:10px 15px;border-radius:12px;background:#eaf1e9}.stat strong{font-size:1.25rem}.stat.ready{background:#fff0ad}.message{min-height:3.3em;line-height:1.6;margin:12px 0 0;color:#385c51}.answer{margin-top:20px;padding-top:20px;border-top:1px solid #d7e3d8}.equation{display:flex;align-items:start;gap:clamp(5px,2vw,14px);font-size:clamp(1.3rem,5vw,2rem);font-weight:800;margin:18px 0}.term{display:grid;justify-items:center;gap:5px}.term>span,.operator{line-height:52px}.term small{font-size:.8rem;font-weight:500;white-space:nowrap;color:#52666c}input{width:2.2em;max-width:74px;height:52px;border:2px solid #91af9c;border-radius:10px;text-align:center;color:#283f48;background:#fff}#feedback{line-height:1.7;margin-bottom:0}#finish{text-align:center;padding:40px 22px}#finish p{line-height:1.8}.badge{font-size:3rem;margin-bottom:12px}details{margin-top:10px;color:#52666c;font-size:.9rem;line-height:1.8}summary{cursor:pointer;padding:8px 0}[hidden]{display:none!important}@media(max-width:440px){main{padding:16px 12px 30px}.card{padding:14px}.toolbar button{padding:10px 12px}.stat{padding:8px 10px}.equation{gap:6px}}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>餘數點心鋪</h1><p id="stage" class="stage"></p></header>
-  <nav class="actions modes" aria-label="選擇玩法">
-    <button data-mode="all" type="button" aria-pressed="true">綜合闖關</button>
-    <button data-mode="pack" type="button" aria-pressed="false">裝餅乾</button>
-    <button data-mode="share" type="button" aria-pressed="false">分貼紙</button>
-    <button data-mode="line" type="button" aria-pressed="false">跳數線</button>
-    <button data-mode="multiply" type="button" aria-pressed="false">找倍數</button>
-    <button data-mode="detect" type="button" aria-pressed="false">抓算式錯誤</button>
-  </nav>
-  <section id="game" class="card" aria-label="練習題">
-    <p id="prompt" class="prompt" tabindex="-1"></p>
-    <div id="line-tools" class="workbench" hidden>
-      <h2 id="line-status" aria-live="polite"></h2>
-      <div class="track" aria-hidden="true">
-        <progress id="distance" class="distance"></progress>
-        <div id="rail" class="rail"></div>
-      </div>
-      <div class="actions">
-        <button id="jump" type="button"></button>
-        <button id="jump-back" type="button">跳回一步</button>
-      </div>
-    </div>
-    <div id="options-panel" class="workbench" hidden>
-      <p id="option-instruction"></p>
-      <div id="options" class="actions feedback"></div>
-    </div>
-    <div id="workbench" class="workbench">
-      <h2 id="tray-title" aria-live="polite"></h2>
-      <div id="tray" class="tray" aria-hidden="true"></div>
-      <h2 id="groups-title" aria-live="polite"></h2>
-      <div id="groups" class="groups" aria-hidden="true"></div>
-      <div class="actions">
-        <button id="distribute" type="button"></button>
-        <button id="undo" type="button">收回一步</button>
-      </div>
-      <p id="hint-text"></p>
-    </div>
-    <form id="answer" novalidate>
-      <div id="equation" class="equation" aria-label="除法算式">
-        <span class="term"><span id="total"></span><small>被除數</small></span>
-        <span class="operator">÷</span>
-        <span class="term"><span id="divisor"></span><small>除數</small></span>
-        <span class="operator">=</span>
-        <label class="term"><input id="quotient" type="text" inputmode="numeric" maxlength="3" autocomplete="off"><small>商</small></label>
-        <span class="operator">⋯</span>
-        <label class="term"><input id="remainder" type="text" inputmode="numeric" maxlength="3" autocomplete="off"><small>餘數</small></label>
-      </div>
-      <div class="actions">
-        <button id="check" class="primary" type="submit">檢查答案</button>
-        <button id="next" class="primary" type="button" hidden>下一題 →</button>
-      </div>
-      <p id="feedback" class="feedback" role="status"></p>
-    </form>
-  </section>
-  <section id="finish" class="card" hidden>
-    <h2 id="finish-title" tabindex="-1">這組練習完成了！</h2>
-    <p class="feedback">最大且不超過被除數的倍數，與被除數的差就是餘數。</p>
-    <p class="feedback">餘數一定比除數小。剛好分完時，餘數就是 0。</p>
-    <button id="restart" class="primary feedback" type="button">再玩一次</button>
-  </section>
+<a href="index.html">← 回到 Beatrice 的遊戲</a>
+<header><div><div class="eyebrow">畫一圈・分一組・想一想</div><h1>圈圈找餘數</h1></div><span class="stage" id="stage"></span></header>
+<section class="card" id="game" aria-label="圈圈分組遊戲">
+<p class="prompt" id="prompt" tabindex="-1"></p>
+<p class="instruction" id="instruction">用手指或滑鼠，在星星外面畫一個圈。每圈都要一樣多，分到不能再分一組為止！</p>
+<div class="board-wrap"><svg id="board" viewBox="0 0 600 430" role="group" aria-label="星星分組畫板" aria-describedby="instruction message"><g id="outlines"></g><g id="pieces"></g><g id="labels"></g><path id="drawing" hidden></path></svg></div>
+<div class="toolbar">
+<button id="confirm" type="button" disabled>選好了，圈成一組</button>
+<button id="undo" type="button" disabled>撤回上一圈</button>
+<button id="reset" type="button" disabled>這題重新圈</button>
+</div>
+<div class="stats"><span class="stat">已圈好 <strong id="group-count">0</strong> 組</span><span class="stat" id="left-stat">還沒分組 <strong id="left-count"></strong> 顆</span></div>
+<p class="message" id="message" role="status"></p>
+<details><summary>也可以用點選的方式圈一組</summary>逐顆點選星星，再按「選好了，圈成一組」。點第二次可以取消選取。用鍵盤時，按 Tab 選到星星，再按空白鍵或 Enter 選取。</details>
+<form id="answer" class="answer" novalidate>
+<h2>觀察你的圈圈，自己填答案</h2>
+<div class="equation" aria-label="除法算式">
+<span class="term"><span id="total"></span><small>全部幾顆</small></span><span class="operator">÷</span>
+<span class="term"><span id="divisor"></span><small>每組幾顆</small></span><span class="operator">＝</span>
+<label class="term"><input id="quotient" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="商：分成幾組"><small>商（幾組）</small></label><span class="operator">⋯</span>
+<label class="term"><input id="remainder" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="餘數：剩下幾顆"><small>餘數（剩幾顆）</small></label>
+</div>
+<div class="toolbar"><button class="primary" id="check" type="submit">檢查答案</button><button class="primary" id="next" type="button" hidden>下一題 →</button></div>
+<p id="feedback" role="status"></p>
+</form>
+</section>
+<section class="card" id="finish" hidden><div class="badge" aria-hidden="true">🌟</div><h2 tabindex="-1" id="finish-title">圈圈小達人，完成了！</h2><p>每一圈都有一樣多的星星。<br>剩下不夠再圈一組的，就是餘數。<br>剛好圈完時，餘數就是 0！</p><button class="primary" id="restart" type="button">再玩一輪</button></section>
 </main>
 <script>
-  const stages = {
-    pack: '裝餅乾',
-    share: '分貼紙',
-    line: '跳數線',
-    multiply: '找倍數',
-    detect: '抓算式錯誤'
-  };
-  const rounds = [
-    { mode: 'pack', total: 23, divisor: 4 },
-    { mode: 'share', total: 17, divisor: 5 },
-    { mode: 'line', total: 23, divisor: 4 },
-    { mode: 'multiply', total: 46, divisor: 7 },
-    { mode: 'detect', total: 23, divisor: 4 },
-    { mode: 'pack', total: 24, divisor: 4 },
-    { mode: 'share', total: 21, divisor: 7 },
-    { mode: 'line', total: 25, divisor: 4 },
-    { mode: 'multiply', total: 35, divisor: 5 },
-    { mode: 'detect', total: 45, divisor: 5 }
-  ];
-
-  const el = (id) => document.getElementById(id);
-  const modeButtons = document.querySelectorAll('[data-mode]');
-  let activeMode = 'all';
-  let questions;
-  let index;
-  let steps;
-  let solved;
-
-  function start() {
-    questions = activeMode === 'all' ? rounds : rounds.filter(({ mode }) => mode === activeMode);
-    index = 0;
-    el('finish').hidden = true;
-    el('game').hidden = false;
-    showQuestion();
-  }
-
-  function showQuestion() {
-    const { total, divisor, mode } = questions[index];
-    const prompts = {
-      pack: '有 ' + total + ' 塊餅乾，每 ' + divisor + ' 塊裝一盒。最多裝滿幾盒？剩幾塊？',
-      share: '把 ' + total + ' 張貼紙平分給 ' + divisor + ' 人。每人最多分到幾張？剩幾張？',
-      line: '從 0 出發，每次跳 ' + divisor + ' 格。不能超過 ' + total + '，最多能跳幾次？還差幾格？',
-      multiply: total + ' ÷ ' + divisor + '。用乘法找出最接近 ' + total + '、又不超過它的倍數。',
-      detect: '三個算式裡只有一個寫對了。選出正確的商和餘數。'
-    };
-    steps = 0;
-    solved = false;
-    el('stage').textContent = stages[mode] + ' · 第 ' + (index + 1) + ' / ' + questions.length + ' 題';
-    el('prompt').textContent = prompts[mode];
-    el('total').textContent = total;
-    el('divisor').textContent = divisor;
-    el('quotient').value = '';
-    el('remainder').value = '';
-    el('quotient').readOnly = false;
-    el('remainder').readOnly = false;
-    el('feedback').textContent = '';
-    el('equation').hidden = mode === 'detect';
-    el('check').hidden = mode === 'detect';
-    el('next').hidden = true;
-    el('next').textContent = index === questions.length - 1 ? '完成' : '下一題';
-    el('workbench').hidden = mode !== 'pack' && mode !== 'share';
-    el('line-tools').hidden = mode !== 'line';
-    el('options-panel').hidden = mode !== 'multiply' && mode !== 'detect';
-
-    if (!el('workbench').hidden) {
-      el('distribute').textContent = mode === 'pack' ? '裝一盒（' + divisor + ' 塊）' : '每人發一張';
-      drawGroups();
-    } else if (mode === 'line') {
-      el('jump').textContent = '往前跳 ' + divisor + ' 格';
-      drawLine();
-    } else {
-      drawOptions();
-    }
-    el('prompt').focus();
-  }
-
-  function pieces(count, pack) {
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < count; i++) {
-      const piece = document.createElement('span');
-      piece.className = pack ? 'cookie' : 'sticker';
-      if (!pack) piece.textContent = '★';
-      fragment.append(piece);
-    }
-    return fragment;
-  }
-
-  function drawGroups() {
-    const { total, divisor, mode } = questions[index];
-    const pack = mode === 'pack';
-    const left = total - steps * divisor;
-    const unit = pack ? ' 塊' : ' 張';
-    el('tray-title').textContent = '還剩 ' + left + unit;
-    el('tray').replaceChildren(pieces(left, pack));
-    el('groups-title').textContent = pack ? '已裝滿 ' + steps + ' 盒' : '每人已分到 ' + steps + ' 張';
-    el('groups').replaceChildren();
-    const groupCount = pack ? steps : divisor;
-    for (let i = 0; i < groupCount; i++) {
-      const group = document.createElement('div');
-      group.className = 'group';
-      const label = document.createElement('small');
-      label.textContent = '第 ' + (i + 1) + (pack ? ' 盒' : ' 人');
-      group.append(label, pieces(pack ? divisor : steps, pack));
-      el('groups').append(group);
-    }
-    el('distribute').disabled = solved || left < divisor;
-    el('undo').disabled = solved || steps === 0;
-    el('hint-text').textContent = left === 0 ? '剛好分完，餘數是 0。'
-      : left < divisor ? left + ' < ' + divisor + '，' + (pack ? '剩下的裝不滿一盒。' : '剩下的不夠每人再拿一張。')
-      : pack ? '只要夠裝滿一盒，就可以繼續裝。' : '只要夠每人再發一張，就可以繼續平分。';
-  }
-
-  function drawLine() {
-    const { total, divisor } = questions[index];
-    const position = steps * divisor;
-    const remaining = total - position;
-    el('line-status').textContent = '跳了 ' + steps + ' 次，現在在 ' + position + '，離 ' + total + ' 還差 ' + remaining + ' 格。';
-    el('distance').max = total;
-    el('distance').value = position;
-    el('rail').replaceChildren();
-    for (let tick = 0; tick < total; tick += divisor) {
-      addTick(tick, position, total);
-    }
-    addTick(total, position, total);
-    el('jump').disabled = solved || remaining < divisor;
-    el('jump-back').disabled = solved || steps === 0;
-  }
-
-  function addTick(tick, position, total) {
-    const label = document.createElement('span');
-    label.textContent = tick;
-    label.style.left = (tick / total * 100) + '%';
-    label.classList.toggle('landed', tick === position);
-    el('rail').append(label);
-  }
-
-  function drawOptions() {
-    const { total, divisor, mode } = questions[index];
-    const quotient = Math.floor(total / divisor);
-    const remainder = total % divisor;
-    const multiple = quotient * divisor;
-    el('options').replaceChildren();
-    if (mode === 'multiply') {
-      el('option-instruction').textContent = '選一個乘法算式試試，再填寫下方的商和餘數。';
-      for (const factor of [quotient - 1, quotient, quotient + 1]) {
-        const product = factor * divisor;
-        addOption(divisor + ' × ' + factor + ' ＝ ' + product, () => {
-          el('feedback').textContent = product > total ? product + ' 超過 ' + total + '，試試看小一點的倍數。'
-            : product < multiple ? product + ' 距離 ' + total + ' 還有 ' + (total - product) + '，看看還能不能加一組。'
-            : '找到了！' + total + ' − ' + product + ' ＝ ' + remainder + '。這個差就是餘數。';
-        });
-      }
-    } else {
-      el('option-instruction').textContent = '用「除數 × 商 ＋ 餘數」驗算，再看看餘數是否比除數小。';
-      const choices = [
-        [quotient - 1, remainder + divisor],
-        [quotient, remainder + 1],
-        [quotient, remainder]
-      ];
-      if (index % 2 === 0) choices.unshift(choices.pop());
-      for (const [q, r] of choices) {
-        addOption(total + ' ÷ ' + divisor + ' ＝ ' + q + ' ⋯ ' + r, () => check(q, r));
-      }
-    }
-  }
-
-  function addOption(label, action) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click', action);
-    el('options').append(button);
-  }
-
-  function check(quotient, remainder) {
-    if (solved) return;
-    const { total, divisor, mode } = questions[index];
-    const feedback = el('feedback');
-    if (Number.isNaN(quotient) || Number.isNaN(remainder)) {
-      feedback.textContent = '商和餘數各填一個整數。剛好分完時，餘數填 0。';
-    } else if (remainder >= divisor) {
-      feedback.textContent = '餘數要比 ' + divisor + ' 小。還能再湊一整組時，商就要再加 1。';
-    } else if (divisor * quotient + remainder !== total) {
-      feedback.textContent = divisor + ' × ' + quotient + ' ＋ ' + remainder + ' ＝ ' + (divisor * quotient + remainder) + '，要算回 ' + total + ' 才對。再試一次！';
-    } else {
-      solved = true;
-      steps = quotient;
-      el('quotient').readOnly = true;
-      el('remainder').readOnly = true;
-      el('next').hidden = false;
-      el('check').hidden = true;
-      if (mode === 'pack' || mode === 'share') drawGroups();
-      if (mode === 'line') drawLine();
-      for (const button of el('options').children) button.disabled = true;
-      feedback.textContent = '答對了！' + divisor + ' × ' + quotient + ' ＋ ' + remainder + ' ＝ ' + total + '，而且 ' + remainder + ' < ' + divisor + '。';
-      el('next').focus();
-    }
-  }
-
-  function readNumber(id) {
-    const value = el(id).value.normalize('NFKC').trim();
-    return /^\d+$/.test(value) ? Number(value) : NaN;
-  }
-
-  function move(step, draw, current, fallback) {
-    steps += step;
-    draw();
-    if (el(current).disabled) el(fallback).focus();
-  }
-
-  el('answer').addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (questions[index].mode !== 'detect') check(readNumber('quotient'), readNumber('remainder'));
-  });
-  el('distribute').addEventListener('click', () => move(1, drawGroups, 'distribute', 'quotient'));
-  el('undo').addEventListener('click', () => move(-1, drawGroups, 'undo', 'distribute'));
-  el('jump').addEventListener('click', () => move(1, drawLine, 'jump', 'quotient'));
-  el('jump-back').addEventListener('click', () => move(-1, drawLine, 'jump-back', 'jump'));
-  el('next').addEventListener('click', () => {
-    index++;
-    if (index < questions.length) {
-      showQuestion();
-    } else {
-      el('game').hidden = true;
-      el('finish').hidden = false;
-      el('stage').textContent = '完成 ' + questions.length + ' 題';
-      el('finish-title').focus();
-    }
-  });
-  el('restart').addEventListener('click', start);
-  for (const button of modeButtons) {
-    button.addEventListener('click', () => {
-      activeMode = button.dataset.mode;
-      for (const option of modeButtons) {
-        option.setAttribute('aria-pressed', String(option === button));
-      }
-      start();
+'use strict';
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const rounds = [{total:14,divisor:3},{total:17,divisor:4},{total:12,divisor:3},{total:19,divisor:5},{total:23,divisor:4},{total:8,divisor:3},{total:24,divisor:6},{total:7,divisor:8}];
+const colors = ['#4d8c80','#9570b1','#c47e42','#427db1','#b66e87','#7c8739','#5869a8','#a16c48'];
+let index = 0, groups = [], selected = new Set(), pieces = [], solved = false, gesture = null;
+function svgNode(tag, attrs) {
+  const node = document.createElementNS(NS, tag);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key, value);
+  return node;
+}
+function grouped(id) { return groups.some(group => group.ids.includes(id)); }
+function leftCount() { return rounds[index].total - groups.length * rounds[index].divisor; }
+function say(text) { $('message').textContent = text; }
+function startQuestion() {
+  cancelGesture(); groups = []; selected.clear(); solved = false;
+  const {total,divisor} = rounds[index];
+  const columns = total <= 8 ? 4 : 6;
+  const rows = Math.ceil(total / columns);
+  pieces = Array.from({length:total}, (_,id) => ({id,x:50 + (id % columns) * (500 / (columns - 1)),y:65 + Math.floor(id / columns) * Math.min(88,300 / Math.max(1,rows - 1))}));
+  $('stage').textContent = `第 ${index + 1} / ${rounds.length} 題`;
+  $('prompt').textContent = `有 ${total} 顆星星，每 ${divisor} 顆圈成一組。可以圈幾組？剩下幾顆？`;
+  $('total').textContent = total; $('divisor').textContent = divisor;
+  for (const id of ['quotient','remainder']) { $(id).value = ''; $(id).readOnly = false; }
+  $('feedback').textContent = ''; $('next').hidden = true; $('check').hidden = false;
+  $('next').textContent = index === rounds.length - 1 ? '完成這一輪 →' : '下一題 →';
+  $('pieces').replaceChildren();
+  for (const piece of pieces) {
+    const node = svgNode('g', {'class':'piece','data-id':piece.id,transform:`translate(${piece.x} ${piece.y})`,role:'button',tabindex:'0','aria-label':`第 ${piece.id + 1} 顆星星`,'aria-pressed':'false'});
+    node.append(svgNode('circle',{r:29,'class':'halo'}));
+    node.append(svgNode('path',{'class':'star',d:'M0 -20 L6 -7 L21 -6 L10 4 L13 19 L0 12 L-13 19 L-10 4 L-21 -6 L-6 -7 Z'}));
+    node.addEventListener('keydown',event => {
+      if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); toggle(piece.id); }
     });
+    // Assistive technology can activate the SVG button without a pointer gesture.
+    node.addEventListener('click',event => { if (event.detail === 0) toggle(piece.id); });
+    $('pieces').append(node);
   }
-  start();
+  render();
+  say(leftCount() < divisor ? '星星不夠圈成一組，也可以有 0 組。觀察後自己填答案吧！' : `試著圈住 ${divisor} 顆星星，手指放開就會形成一組。`);
+  $('prompt').focus();
+}
+function render() {
+  const left = leftCount(), ready = left < rounds[index].divisor;
+  $('outlines').replaceChildren(); $('labels').replaceChildren();
+  groups.forEach((group,i) => {
+    const color = colors[i % colors.length];
+    $('outlines').append(svgNode('path',{d:group.path,'class':'outline',fill:color+'14',stroke:color}));
+    const first = pieces[group.ids[0]];
+    const label = svgNode('text',{x:first.x,y:first.y-34,'class':'group-label','text-anchor':'middle'});
+    label.textContent = `第 ${i+1} 組`; $('labels').append(label);
+  });
+  for (const node of $('pieces').children) {
+    const id = Number(node.dataset.id), used = grouped(id);
+    node.classList.toggle('selected',selected.has(id));
+    node.classList.toggle('leftover',ready && !used);
+    node.setAttribute('aria-pressed',String(selected.has(id)));
+    node.setAttribute('aria-disabled',String(used || solved));
+    node.setAttribute('tabindex',used || solved ? '-1' : '0');
+    const groupIndex = groups.findIndex(group => group.ids.includes(id));
+    node.setAttribute('aria-label',`第 ${id+1} 顆星星${used ? `，已在第 ${groupIndex+1} 組` : ready ? '，剩下的星星' : ''}`);
+    node.querySelector('.star').style.fill = used ? colors[groupIndex % colors.length] : '';
+  }
+  $('group-count').textContent = groups.length; $('left-count').textContent = left;
+  $('left-stat').classList.toggle('ready',ready);
+  $('confirm').disabled = solved || selected.size === 0;
+  $('confirm').textContent = selected.size ? `圈成一組（已選 ${selected.size} 顆）` : '選好了，圈成一組';
+  $('undo').disabled = solved || groups.length === 0;
+  $('reset').disabled = solved || (groups.length === 0 && selected.size === 0);
+}
+function toggle(id) {
+  if (solved || grouped(id) || gesture) return;
+  if (selected.has(id)) selected.delete(id); else selected.add(id);
+  render();
+  say(`已選 ${selected.size} 顆；每組需要 ${rounds[index].divisor} 顆。選好後按「圈成一組」。`);
+}
+function makeGroup(ids,path) {
+  const {divisor} = rounds[index];
+  if (ids.some(grouped)) { say('這一圈碰到已經分好組的星星了。請圈還沒分組的星星，每顆只能用一次。'); return; }
+  if (ids.length !== divisor) {
+    say(ids.length === 0 ? '這一圈沒有圈到星星。請把星星的中心圈在裡面，再試一次！' : `這次圈了 ${ids.length} 顆，每組要 ${divisor} 顆。再調整一下圈圈！`); return;
+  }
+  groups.push({ids,path}); selected.clear(); render();
+  const left = leftCount();
+  say(left === 0 ? '剛好全部圈完！觀察圈圈，自己填寫商和餘數吧。' : left < divisor ? `剩下的 ${left} 顆亮起來了，已經不夠再圈一組。現在自己填答案吧！` : `這一組圈好了！繼續把還沒分組的星星，每 ${divisor} 顆圈一組。`);
+  $('feedback').textContent = '';
+}
+function inside(point,polygon) {
+  let contained = false;
+  for (let i=0,j=polygon.length-1;i<polygon.length;j=i++) {
+    const a=polygon[i],b=polygon[j];
+    if ((a.y>point.y)!==(b.y>point.y) && point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x) contained=!contained;
+  }
+  return contained;
+}
+function pathFor(points) { return points.map((p,i) => `${i?'L':'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')+' Z'; }
+function position(event) { return new DOMPoint(event.clientX,event.clientY).matrixTransform($('board').getScreenCTM().inverse()); }
+function cancelGesture() {
+  const current = gesture; gesture = null;
+  if (current && $('board').hasPointerCapture(current.id)) $('board').releasePointerCapture(current.id);
+  $('drawing').setAttribute('hidden',''); $('drawing').removeAttribute('d');
+}
+$('board').addEventListener('pointerdown',event => {
+  if (solved || gesture || !event.isPrimary || event.button !== 0) return;
+  const p = position(event), target = event.target.closest('[data-id]');
+  gesture = {id:event.pointerId,points:[p],target:target ? Number(target.dataset.id) : null,moved:false};
+  $('board').setPointerCapture(event.pointerId);
+});
+$('board').addEventListener('pointermove',event => {
+  if (!gesture || gesture.id !== event.pointerId) return;
+  const p = position(event), first = gesture.points[0], last = gesture.points.at(-1);
+  if (Math.hypot(p.x-first.x,p.y-first.y)>7) gesture.moved = true;
+  if (Math.hypot(p.x-last.x,p.y-last.y)<2) return;
+  gesture.points.push(p);
+  if (gesture.moved) { $('drawing').removeAttribute('hidden'); $('drawing').setAttribute('d',pathFor(gesture.points)); }
+});
+$('board').addEventListener('pointerup',event => {
+  if (!gesture || gesture.id !== event.pointerId) return;
+  const current = gesture;
+  current.points.push(position(event)); cancelGesture();
+  if (!current.moved) { if (current.target !== null) toggle(current.target); return; }
+  if (current.points.length < 4) { say('慢慢畫一個圈，把一組星星包在裡面。'); return; }
+  const ids = pieces.filter(piece => inside(piece,current.points)).map(piece => piece.id);
+  makeGroup(ids,pathFor(current.points));
+});
+$('board').addEventListener('pointercancel',cancelGesture);
+$('board').addEventListener('lostpointercapture',() => { if (gesture) cancelGesture(); });
+$('confirm').addEventListener('click',() => {
+  const ids = [...selected];
+  // Join a soft outline around each chosen star, even when the chosen stars are far apart.
+  const path = ids.map(id => { const {x,y} = pieces[id]; return `M${x-35},${y} a35,35 0 1,0 70,0 a35,35 0 1,0 -70,0 Z`; }).join(' ');
+  makeGroup(ids,path);
+});
+$('undo').addEventListener('click',() => { cancelGesture(); groups.pop(); selected.clear(); render(); say('上一圈收回了，試著重新圈一組吧！'); $('feedback').textContent = ''; });
+$('reset').addEventListener('click',() => { cancelGesture(); groups=[]; selected.clear(); render(); say('圈圈清空了。這一題可以重新慢慢圈！'); $('feedback').textContent = ''; });
+function readNumber(id) { const value = $(id).value.normalize('NFKC').trim(); return /^\d+$/.test(value) ? Number(value) : NaN; }
+$('answer').addEventListener('submit',event => {
+  event.preventDefault(); if (solved) return;
+  const {total,divisor} = rounds[index], q = readNumber('quotient'), r = readNumber('remainder');
+  if (leftCount() >= divisor) { $('feedback').textContent = '還有星星可以再圈一組喔！先完成分組，再檢查答案。'; return; }
+  if (!Number.isInteger(q) || !Number.isInteger(r)) { $('feedback').textContent = '請自己填寫商和餘數，兩個空格都要填。沒有剩下時也要填 0 喔！'; return; }
+  if (q !== Math.floor(total/divisor) || r !== total%divisor) {
+    $('feedback').textContent = r >= divisor ? `餘數要比每組的 ${divisor} 顆少喔。再看看剩下的星星。` : '再數數你圈成幾組，以及圈圈外剩下幾顆。把它們填進對應的空格，再試一次！'; return;
+  }
+  solved = true; selected.clear(); render();
+  $('quotient').readOnly = true; $('remainder').readOnly = true;
+  $('check').hidden = true; $('next').hidden = false;
+  $('feedback').textContent = `答對了！${q} 組，每組 ${divisor} 顆，剩 ${r} 顆。${divisor} × ${q} ＋ ${r} ＝ ${total}。`;
+  $('next').focus();
+});
+$('next').addEventListener('click',() => {
+  index++;
+  if (index < rounds.length) startQuestion();
+  else { cancelGesture(); $('game').hidden = true; $('finish').hidden = false; $('stage').textContent = `完成 ${rounds.length} 題`; $('finish-title').focus(); }
+});
+$('restart').addEventListener('click',() => { index=0; $('game').hidden=false; $('finish').hidden=true; startQuestion(); });
+startQuestion();
 </script>
 </body>
 </html>
