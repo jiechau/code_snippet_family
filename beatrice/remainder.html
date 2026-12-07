@@ -37,14 +37,45 @@
   .feedback:empty { display: none; }
   #hint-text { margin-top: 10px; line-height: 1.6; }
   [hidden] { display: none !important; }
+
+  .sticker { color: #92426b; line-height: 1; }
+  .modes { margin: 0 0 16px; }
+  .modes [aria-pressed="true"] { background: #873e2c; color: white; }
+  .track { display: grid; gap: 8px; margin: 12px 0; }
+  .rail { position: relative; min-height: 30px; margin-inline: 14px; }
+  .rail span { position: absolute; translate: -50%; padding: 4px 6px; border-radius: 6px; background: #fffaf3; }
+  .rail .landed { background: #245f50; color: white; font-weight: 700; }
+  .distance { width: calc(100% - 28px); margin-inline: 14px; height: 18px; accent-color: #245f50; }
 </style>
 </head>
 <body>
 <main>
   <header><h1>餘數點心鋪</h1><p id="stage" class="stage"></p></header>
+  <nav class="actions modes" aria-label="選擇玩法">
+    <button data-mode="all" type="button" aria-pressed="true">綜合闖關</button>
+    <button data-mode="pack" type="button" aria-pressed="false">裝餅乾</button>
+    <button data-mode="share" type="button" aria-pressed="false">分貼紙</button>
+    <button data-mode="line" type="button" aria-pressed="false">跳數線</button>
+    <button data-mode="multiply" type="button" aria-pressed="false">找倍數</button>
+    <button data-mode="detect" type="button" aria-pressed="false">抓算式錯誤</button>
+  </nav>
   <section id="game" class="card" aria-label="練習題">
     <p id="prompt" class="prompt" tabindex="-1"></p>
-    <button id="show-tools" type="button" hidden>用餅乾算算看</button>
+    <div id="line-tools" class="workbench" hidden>
+      <h2 id="line-status" aria-live="polite"></h2>
+      <div class="track" aria-hidden="true">
+        <progress id="distance" class="distance"></progress>
+        <div id="rail" class="rail"></div>
+      </div>
+      <div class="actions">
+        <button id="jump" type="button"></button>
+        <button id="jump-back" type="button">跳回一步</button>
+      </div>
+    </div>
+    <div id="options-panel" class="workbench" hidden>
+      <p id="option-instruction"></p>
+      <div id="options" class="actions feedback"></div>
+    </div>
     <div id="workbench" class="workbench">
       <h2 id="tray-title" aria-live="polite"></h2>
       <div id="tray" class="tray" aria-hidden="true"></div>
@@ -57,7 +88,7 @@
       <p id="hint-text"></p>
     </div>
     <form id="answer" novalidate>
-      <div class="equation" aria-label="除法算式">
+      <div id="equation" class="equation" aria-label="除法算式">
         <span class="term"><span id="total"></span><small>被除數</small></span>
         <span class="operator">÷</span>
         <span class="term"><span id="divisor"></span><small>除數</small></span>
@@ -74,35 +105,43 @@
     </form>
   </section>
   <section id="finish" class="card" hidden>
-    <h2 id="finish-title" tabindex="-1">點心訂單全部完成！</h2>
-    <p class="feedback">商告訴我們有幾盒，或每人分到幾塊。餘數是剩下的數量。</p>
+    <h2 id="finish-title" tabindex="-1">這組練習完成了！</h2>
+    <p class="feedback">最大且不超過被除數的倍數，與被除數的差就是餘數。</p>
     <p class="feedback">餘數一定比除數小。剛好分完時，餘數就是 0。</p>
     <button id="restart" class="primary feedback" type="button">再玩一次</button>
   </section>
 </main>
 <script>
+  const stages = {
+    pack: '裝餅乾',
+    share: '分貼紙',
+    line: '跳數線',
+    multiply: '找倍數',
+    detect: '抓算式錯誤'
+  };
   const rounds = [
-    { total: 23, divisor: 4, mode: 'pack' },
-    { total: 24, divisor: 4, mode: 'pack' },
-    { total: 25, divisor: 4, mode: 'pack' },
-    { total: 17, divisor: 5, mode: 'share' },
-    { total: 21, divisor: 7, mode: 'share' }
+    { mode: 'pack', total: 23, divisor: 4 },
+    { mode: 'share', total: 17, divisor: 5 },
+    { mode: 'line', total: 23, divisor: 4 },
+    { mode: 'multiply', total: 46, divisor: 7 },
+    { mode: 'detect', total: 23, divisor: 4 },
+    { mode: 'pack', total: 24, divisor: 4 },
+    { mode: 'share', total: 21, divisor: 7 },
+    { mode: 'line', total: 25, divisor: 4 },
+    { mode: 'multiply', total: 35, divisor: 5 },
+    { mode: 'detect', total: 45, divisor: 5 }
   ];
+
   const el = (id) => document.getElementById(id);
+  const modeButtons = document.querySelectorAll('[data-mode]');
+  let activeMode = 'all';
   let questions;
   let index;
   let steps;
   let solved;
 
-  function challenge(mode) {
-    const divisor = 4 + Math.floor(Math.random() * 5);
-    const quotient = 5 + Math.floor(Math.random() * 4);
-    const remainder = 1 + Math.floor(Math.random() * (divisor - 1));
-    return { total: divisor * quotient + remainder, divisor, mode, challenge: true };
-  }
-
   function start() {
-    questions = [...rounds, challenge('pack'), challenge('share')];
+    questions = activeMode === 'all' ? rounds : rounds.filter(({ mode }) => mode === activeMode);
     index = 0;
     el('finish').hidden = true;
     el('game').hidden = false;
@@ -110,15 +149,18 @@
   }
 
   function showQuestion() {
-    const { total, divisor, mode, challenge } = questions[index];
-    const pack = mode === 'pack';
-    const stage = challenge ? '算式挑戰' : pack ? '裝盒練習' : '平分練習';
+    const { total, divisor, mode } = questions[index];
+    const prompts = {
+      pack: '有 ' + total + ' 塊餅乾，每 ' + divisor + ' 塊裝一盒。最多裝滿幾盒？剩幾塊？',
+      share: '把 ' + total + ' 張貼紙平分給 ' + divisor + ' 人。每人最多分到幾張？剩幾張？',
+      line: '從 0 出發，每次跳 ' + divisor + ' 格。不能超過 ' + total + '，最多能跳幾次？還差幾格？',
+      multiply: total + ' ÷ ' + divisor + '。用乘法找出最接近 ' + total + '、又不超過它的倍數。',
+      detect: '三個算式裡只有一個寫對了。選出正確的商和餘數。'
+    };
     steps = 0;
     solved = false;
-    el('stage').textContent = stage + ' · 第 ' + (index + 1) + ' / ' + questions.length + ' 題';
-    el('prompt').textContent = pack
-      ? '有 ' + total + ' 塊餅乾，每 ' + divisor + ' 塊裝一盒。最多裝滿幾盒？剩幾塊？'
-      : '把 ' + total + ' 塊餅乾平分給 ' + divisor + ' 人。每人最多分到幾塊？剩幾塊？';
+    el('stage').textContent = stages[mode] + ' · 第 ' + (index + 1) + ' / ' + questions.length + ' 題';
+    el('prompt').textContent = prompts[mode];
     el('total').textContent = total;
     el('divisor').textContent = divisor;
     el('quotient').value = '';
@@ -126,51 +168,146 @@
     el('quotient').readOnly = false;
     el('remainder').readOnly = false;
     el('feedback').textContent = '';
-    el('check').hidden = false;
+    el('equation').hidden = mode === 'detect';
+    el('check').hidden = mode === 'detect';
     el('next').hidden = true;
-    el('next').textContent = index === questions.length - 1 ? '完成！' : '下一題 →';
-    el('show-tools').hidden = !challenge;
-    el('workbench').hidden = Boolean(challenge);
-    el('distribute').textContent = pack ? '裝一盒（' + divisor + ' 塊）' : '每人發一塊';
-    draw();
+    el('next').textContent = index === questions.length - 1 ? '完成' : '下一題';
+    el('workbench').hidden = mode !== 'pack' && mode !== 'share';
+    el('line-tools').hidden = mode !== 'line';
+    el('options-panel').hidden = mode !== 'multiply' && mode !== 'detect';
+
+    if (!el('workbench').hidden) {
+      el('distribute').textContent = mode === 'pack' ? '裝一盒（' + divisor + ' 塊）' : '每人發一張';
+      drawGroups();
+    } else if (mode === 'line') {
+      el('jump').textContent = '往前跳 ' + divisor + ' 格';
+      drawLine();
+    } else {
+      drawOptions();
+    }
     el('prompt').focus();
   }
 
-  function cookies(count) {
+  function pieces(count, pack) {
     const fragment = document.createDocumentFragment();
     for (let i = 0; i < count; i++) {
-      const cookie = document.createElement('span');
-      cookie.className = 'cookie';
-      fragment.append(cookie);
+      const piece = document.createElement('span');
+      piece.className = pack ? 'cookie' : 'sticker';
+      if (!pack) piece.textContent = '★';
+      fragment.append(piece);
     }
     return fragment;
   }
 
-  function draw() {
+  function drawGroups() {
     const { total, divisor, mode } = questions[index];
     const pack = mode === 'pack';
     const left = total - steps * divisor;
-    el('tray-title').textContent = '托盤還有 ' + left + ' 塊';
-    el('tray').replaceChildren(cookies(left));
-    el('groups-title').textContent = pack ? '已裝滿 ' + steps + ' 盒' : '每人已拿到 ' + steps + ' 塊';
+    const unit = pack ? ' 塊' : ' 張';
+    el('tray-title').textContent = '還剩 ' + left + unit;
+    el('tray').replaceChildren(pieces(left, pack));
+    el('groups-title').textContent = pack ? '已裝滿 ' + steps + ' 盒' : '每人已分到 ' + steps + ' 張';
     el('groups').replaceChildren();
     const groupCount = pack ? steps : divisor;
     for (let i = 0; i < groupCount; i++) {
       const group = document.createElement('div');
       group.className = 'group';
       const label = document.createElement('small');
-      label.textContent = (pack ? '第 ' + (i + 1) + ' 盒' : '第 ' + (i + 1) + ' 人');
-      group.append(label, cookies(pack ? divisor : steps));
+      label.textContent = '第 ' + (i + 1) + (pack ? ' 盒' : ' 人');
+      group.append(label, pieces(pack ? divisor : steps, pack));
       el('groups').append(group);
     }
     el('distribute').disabled = solved || left < divisor;
     el('undo').disabled = solved || steps === 0;
-    if (left === 0) {
-      el('hint-text').textContent = '剛好分完，托盤上剩 0 塊。';
-    } else if (left < divisor) {
-      el('hint-text').textContent = left + ' < ' + divisor + '，' + (pack ? '剩下的餅乾裝不滿一盒。' : '剩下的餅乾不夠每人再發一塊。');
+    el('hint-text').textContent = left === 0 ? '剛好分完，餘數是 0。'
+      : left < divisor ? left + ' < ' + divisor + '，' + (pack ? '剩下的裝不滿一盒。' : '剩下的不夠每人再拿一張。')
+      : pack ? '只要夠裝滿一盒，就可以繼續裝。' : '只要夠每人再發一張，就可以繼續平分。';
+  }
+
+  function drawLine() {
+    const { total, divisor } = questions[index];
+    const position = steps * divisor;
+    const remaining = total - position;
+    el('line-status').textContent = '跳了 ' + steps + ' 次，現在在 ' + position + '，離 ' + total + ' 還差 ' + remaining + ' 格。';
+    el('distance').max = total;
+    el('distance').value = position;
+    el('rail').replaceChildren();
+    for (let tick = 0; tick < total; tick += divisor) {
+      addTick(tick, position, total);
+    }
+    addTick(total, position, total);
+    el('jump').disabled = solved || remaining < divisor;
+    el('jump-back').disabled = solved || steps === 0;
+  }
+
+  function addTick(tick, position, total) {
+    const label = document.createElement('span');
+    label.textContent = tick;
+    label.style.left = (tick / total * 100) + '%';
+    label.classList.toggle('landed', tick === position);
+    el('rail').append(label);
+  }
+
+  function drawOptions() {
+    const { total, divisor, mode } = questions[index];
+    const quotient = Math.floor(total / divisor);
+    const remainder = total % divisor;
+    const multiple = quotient * divisor;
+    el('options').replaceChildren();
+    if (mode === 'multiply') {
+      el('option-instruction').textContent = '選一個乘法算式試試，再填寫下方的商和餘數。';
+      for (const factor of [quotient - 1, quotient, quotient + 1]) {
+        const product = factor * divisor;
+        addOption(divisor + ' × ' + factor + ' ＝ ' + product, () => {
+          el('feedback').textContent = product > total ? product + ' 超過 ' + total + '，試試看小一點的倍數。'
+            : product < multiple ? product + ' 距離 ' + total + ' 還有 ' + (total - product) + '，看看還能不能加一組。'
+            : '找到了！' + total + ' − ' + product + ' ＝ ' + remainder + '。這個差就是餘數。';
+        });
+      }
     } else {
-      el('hint-text').textContent = pack ? '只要夠裝滿一盒，就可以繼續裝。' : '只要夠每人再發一塊，就可以繼續平分。';
+      el('option-instruction').textContent = '用「除數 × 商 ＋ 餘數」驗算，再看看餘數是否比除數小。';
+      const choices = [
+        [quotient - 1, remainder + divisor],
+        [quotient, remainder + 1],
+        [quotient, remainder]
+      ];
+      if (index % 2 === 0) choices.unshift(choices.pop());
+      for (const [q, r] of choices) {
+        addOption(total + ' ÷ ' + divisor + ' ＝ ' + q + ' ⋯ ' + r, () => check(q, r));
+      }
+    }
+  }
+
+  function addOption(label, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', action);
+    el('options').append(button);
+  }
+
+  function check(quotient, remainder) {
+    if (solved) return;
+    const { total, divisor, mode } = questions[index];
+    const feedback = el('feedback');
+    if (Number.isNaN(quotient) || Number.isNaN(remainder)) {
+      feedback.textContent = '商和餘數各填一個整數。剛好分完時，餘數填 0。';
+    } else if (remainder >= divisor) {
+      feedback.textContent = '餘數要比 ' + divisor + ' 小。還能再湊一整組時，商就要再加 1。';
+    } else if (divisor * quotient + remainder !== total) {
+      feedback.textContent = divisor + ' × ' + quotient + ' ＋ ' + remainder + ' ＝ ' + (divisor * quotient + remainder) + '，要算回 ' + total + ' 才對。再試一次！';
+    } else {
+      solved = true;
+      steps = quotient;
+      el('quotient').readOnly = true;
+      el('remainder').readOnly = true;
+      el('next').hidden = false;
+      el('check').hidden = true;
+      if (mode === 'pack' || mode === 'share') drawGroups();
+      if (mode === 'line') drawLine();
+      for (const button of el('options').children) button.disabled = true;
+      feedback.textContent = '答對了！' + divisor + ' × ' + quotient + ' ＋ ' + remainder + ' ＝ ' + total + '，而且 ' + remainder + ' < ' + divisor + '。';
+      el('next').focus();
     }
   }
 
@@ -179,51 +316,20 @@
     return /^\d+$/.test(value) ? Number(value) : NaN;
   }
 
+  function move(step, draw, current, fallback) {
+    steps += step;
+    draw();
+    if (el(current).disabled) el(fallback).focus();
+  }
+
   el('answer').addEventListener('submit', (event) => {
     event.preventDefault();
-    if (solved) return;
-    const { total, divisor, mode } = questions[index];
-    const quotient = readNumber('quotient');
-    const remainder = readNumber('remainder');
-    const feedback = el('feedback');
-    if (Number.isNaN(quotient) || Number.isNaN(remainder)) {
-      feedback.textContent = '請在商和餘數的格子各填一個整數。沒有剩下時，餘數要填 0。';
-    } else if (remainder >= divisor) {
-      feedback.textContent = '餘數要比除數 ' + divisor + ' 小。想一想，剩下的餅乾還能不能' + (mode === 'pack' ? '再裝一整盒？' : '讓每人再拿一塊？');
-    } else if (divisor * quotient + remainder !== total) {
-      feedback.textContent = '再試一次！用「除數 × 商 ＋ 餘數」算回去，應該等於原本的 ' + total + ' 塊。';
-    } else {
-      solved = true;
-      el('quotient').readOnly = true;
-      el('remainder').readOnly = true;
-      el('next').hidden = false;
-      el('check').hidden = true;
-      steps = quotient;
-      draw();
-      const meaning = mode === 'pack' ? '裝滿 ' + quotient + ' 盒' : '每人分到 ' + quotient + ' 塊';
-      feedback.textContent = '答對了！' + meaning + '，剩 ' + remainder + ' 塊。' + divisor + ' × ' + quotient + ' ＋ ' + remainder + ' ＝ ' + total + '。';
-      el('next').focus();
-    }
+    if (questions[index].mode !== 'detect') check(readNumber('quotient'), readNumber('remainder'));
   });
-
-  el('show-tools').addEventListener('click', () => {
-    el('workbench').hidden = false;
-    el('show-tools').hidden = true;
-    (solved ? el('next') : el('distribute')).focus();
-  });
-
-  el('distribute').addEventListener('click', () => {
-    steps++;
-    draw();
-    if (el('distribute').disabled) el('quotient').focus();
-  });
-
-  el('undo').addEventListener('click', () => {
-    steps--;
-    draw();
-    if (el('undo').disabled) el('distribute').focus();
-  });
-
+  el('distribute').addEventListener('click', () => move(1, drawGroups, 'distribute', 'quotient'));
+  el('undo').addEventListener('click', () => move(-1, drawGroups, 'undo', 'distribute'));
+  el('jump').addEventListener('click', () => move(1, drawLine, 'jump', 'quotient'));
+  el('jump-back').addEventListener('click', () => move(-1, drawLine, 'jump-back', 'jump'));
   el('next').addEventListener('click', () => {
     index++;
     if (index < questions.length) {
@@ -235,8 +341,16 @@
       el('finish-title').focus();
     }
   });
-
   el('restart').addEventListener('click', start);
+  for (const button of modeButtons) {
+    button.addEventListener('click', () => {
+      activeMode = button.dataset.mode;
+      for (const option of modeButtons) {
+        option.setAttribute('aria-pressed', String(option === button));
+      }
+      start();
+    });
+  }
   start();
 </script>
 </body>
